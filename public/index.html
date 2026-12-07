@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#020617" />
+  <title>DR Sistemas • CRM TI, Sites & Google Ads</title>
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --brand-primary: #10b981;
+      --brand-hover: #34d399;
+      --brand-soft: rgba(16, 185, 129, 0.15);
+      --brand-border: rgba(16, 185, 129, 0.35);
+    }
+    .hidden { display: none !important; }
+    body {
+      background-color: #020617;
+      color: #f1f5f9;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+    }
+    .brand-bg { background-color: var(--brand-primary) !important; color: #020617 !important; }
+    .brand-bg:hover { background-color: var(--brand-hover) !important; }
+    .brand-text { color: var(--brand-primary) !important; }
+    .brand-soft { background-color: var(--brand-soft) !important; border-color: var(--brand-border) !important; }
+  </style>
+<link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/hoje.css" /><link rel="stylesheet" href="/funil.css" /><link rel="stylesheet" href="/inbox.css" /><style>#resultados-google > div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.5rem 0;border-bottom:1px solid #334155}</style>
+<style>
+.empresa-titulo{display:block;font-size:.88rem;line-height:1.35}
+.empresa-meta,.empresa-mapa{font-size:.73rem}.empresa-meta{color:#aab7ca;margin:.15rem 0 .45rem}
+.empresa-dado{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.4rem;margin:.25rem 0;line-height:1.4;font-size:.76rem;max-width:34rem}
+.empresa-dado span{color:#aab7ca}.empresa-dado div{overflow-wrap:anywhere}
+.empresa-dado a,.empresa-mapa{color:#6ee7b7;text-decoration:underline;text-underline-offset:2px}
+</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- CONTAINER DE NOTIFICAÇÕES TOAST -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- TELA DE LOGIN -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center px-6">
+    <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-6 shadow-2xl">
+      <div id="login-logo-box" class="w-16 h-16 mx-auto rounded-2xl brand-soft border flex items-center justify-center brand-text font-bold text-2xl overflow-hidden">
+        CRM
+      </div>
+      <div class="space-y-2">
+        <h1 id="login-brand-title" class="text-2xl font-bold text-white">Plataforma CRM & IA B2B</h1>
+        <p id="login-brand-sub" class="text-sm text-slate-400">Prospecção geolocalizada, automação WhatsApp com IA e gestão comercial.</p>
+      </div>
+      <form id="login-local" class="space-y-3 text-left">
+        <label>E-mail<input name="email" type="email" autocomplete="username" required class="w-full p-2 rounded bg-slate-950"></label>
+        <label>Senha<input name="senha" type="password" autocomplete="current-password" required class="w-full p-2 rounded bg-slate-950"></label>
+        <button id="btn-login" class="w-full py-3 rounded-xl brand-bg font-bold">Entrar</button>
+      </form>
+      <p id="login-status" role="status" aria-live="polite" class="text-sm text-slate-300">Preparando acesso…</p><noscript>Ative o JavaScript para entrar.</noscript>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO SAAS PRINCIPAL -->
+  <div id="app-view" class="hidden min-h-screen flex">
+
+    <!-- SIDEBAR FIXA -->
+    <aside id="sidebar" class="w-64 bg-slate-900/95 border-r border-slate-800 flex flex-col justify-between shrink-0 transition-all duration-200">
+      <div class="p-4 space-y-5">
+        <!-- Logo -->
+        <div class="flex items-center justify-between px-2">
+          <div class="flex items-center gap-2.5">
+            <span id="sidebar-logo-box" class="w-9 h-9 rounded-xl brand-soft border flex items-center justify-center brand-text font-bold text-sm overflow-hidden shrink-0">DR</span>
+            <div class="sidebar-label">
+              <span id="sidebar-brand-name" class="font-bold text-white tracking-tight block leading-none">DR Sistemas</span>
+              <span id="sidebar-brand-slogan" class="text-[10px] brand-text font-medium">Sites • Google Ads • IA</span>
+            </div>
+          </div>
+          <button id="btn-toggle-sidebar" aria-controls="sidebar" title="Recolher menu" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition">
+            ☰
+          </button>
+        </div>
+
+        <!-- Menu Navegação -->
+        <nav class="space-y-1" aria-label="Navegação principal">
+          <button data-nav="hoje" aria-label="Hoje" class="nav-item w-full flex items-center gap-2 rounded-xl px-3 py-2 text-sm">
+            <span>◷</span><span class="sidebar-label">Hoje</span>
+          </button>
+          <p class="sidebar-label dr-nav-section">Operação</p>
+          <button data-nav="extrator" aria-label="Extrator &amp; Base" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>🔎</span><span class="sidebar-label">Extrator & Base</span></span>
+            <span id="nav-badge-total" class="sidebar-label text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          </button>
+          <button data-nav="chat" aria-label="Chat WhatsApp" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>💬</span><span class="sidebar-label">Chat WhatsApp</span></span>
+            <span id="nav-badge-naolidas" class="sidebar-label hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">0</span>
+          </button>
+          <button data-nav="kanban" aria-label="Funil Kanban" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>🗂️</span><span class="sidebar-label">Funil Kanban</span></span>
+            <span id="nav-badge-tarefas" class="sidebar-label hidden text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">0</span>
+          </button>
+          <button data-nav="clientes" aria-label="Clientes Ativos" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>🛠️</span><span id="label-nav-clientes" class="sidebar-label">Clientes Ativos</span></span>
+            <span id="nav-badge-ativos" class="sidebar-label text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">0</span>
+          </button>
+          <p class="sidebar-label dr-nav-section">Gestão</p>
+          <button data-nav="metricas" aria-label="Métricas e relatórios" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>📈</span><span class="sidebar-label">Métricas e relatórios</span></span>
+          </button>
+          <button data-nav="diagnostico" aria-label="Diagnóstico" class="nav-item w-full flex items-center rounded-xl px-3 py-2 text-xs text-slate-300">
+            <span class="flex items-center gap-2.5"><span aria-hidden="true">⚠</span><span class="sidebar-label">Diagnóstico</span></span>
+          </button>
+          <button data-nav="config" aria-label="Configurações" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span class="flex items-center gap-2.5"><span>⚙️</span><span class="sidebar-label">Configurações</span></span>
+          </button>
+          <button id="nav-btn-superadmin" data-nav="superadmin" aria-label="Super Admin" class="nav-item hidden w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-500/10 transition">
+            <span class="flex items-center gap-2.5"><span>👑</span><span class="sidebar-label">Super Admin SaaS</span></span>
+          </button>
+        </nav>
+
+        <!-- Ações Rápidas Sidebar -->
+        <div class="sidebar-label pt-3 border-t border-slate-800/80 space-y-2">
+          <p class="px-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Ações Rápidas</p>
+          <button id="btn-novo-manual-sidebar" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 text-left flex items-center gap-2 transition">
+            <span>➕</span> Novo Lead Manual
+          </button>
+          <button id="btn-cadencia-sidebar" type="button" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 text-left flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><span>▶</span> Fila de Disparo</span>
+            <span id="sidebar-fila-count" class="text-[10px] bg-emerald-500/20 px-1.5 py-0.5 rounded">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rodapé Sidebar -->
+      <div class="p-4 border-t border-slate-800/80 space-y-3">
+        <button id="btn-logout" aria-label="Sair da conta" class="w-full py-2 px-3 rounded-xl text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition flex items-center gap-2">
+          <span>🚪</span><span class="sidebar-label">Sair da Conta</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar Compacta -->
+      <header class="bg-slate-900/70 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 backdrop-blur">
+        <div>
+          <h2 id="page-title" class="text-sm font-bold text-white">Hoje</h2>
+          <p id="page-subtitle" class="text-[11px] text-slate-400">Rotina comercial e atendimento</p>
+        </div>
+        <div id="top-contadores" class="flex items-center gap-3 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+            Novos: <strong id="top-novos" class="text-sky-400">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+            Retornos: <strong id="top-tarefas" class="text-rose-400">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+            Preventivas: <strong id="top-preventivas" class="text-cyan-400">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+            Fechados: <strong id="top-fechados" class="text-emerald-400">0</strong>
+          </span>
+        </div>
+      </header>
+
+      <main id="view-hoje" class="dr-hoje max-w-7xl mx-auto w-full">
+        <section class="dr-hoje-kpis" aria-label="Indicadores de hoje">
+          <article class="dr-painel"><h3>Novos leads no funil</h3><strong id="hoje-novos">0</strong><button type="button" data-hoje-ir="kanban">Ver funil</button></article>
+          <article class="dr-painel"><h3>Aguardando humano / falha da IA</h3><strong id="hoje-humanos" class="dr-atencao">0</strong><button type="button" data-hoje-ir="chat">Abrir conversas</button></article>
+          <article class="dr-painel"><h3>Retornos para hoje</h3><strong id="hoje-retornos">0</strong><small id="hoje-retornos-vencidos"></small><button type="button" id="hoje-ver-retornos">Ver compromissos</button></article>
+          <article class="dr-painel"><h3>Pipeline ativo</h3><strong id="hoje-pipeline">R$ 0</strong><small id="hoje-fechado-mrr"></small></article>
+        </section>
+        <div class="dr-hoje-meio">
+          <section class="dr-painel"><h3>Atendimentos prioritários</h3><ul id="hoje-criticos" class="dr-criticos"></ul></section>
+          <section class="dr-painel">
+            <h3>WhatsApp hoje</h3>
+            <dl class="dr-hoje-mensagens">
+              <div><dt>Mensagens enviadas</dt><dd id="hoje-enviados">0</dd></div>
+              <div><dt>Respostas recebidas</dt><dd id="hoje-respostas">0</dd></div>
+              <div><dt>Recepções automáticas</dt><dd id="hoje-automaticos">0</dd></div>
+            </dl>
+            <div class="dr-status-cabecalho"><h4>Conexões</h4><button type="button" id="hoje-verificar-conexoes">Verificar</button></div>
+            <dl class="dr-status-servicos" aria-live="polite">
+              <div><dt>WhatsApp</dt><dd id="hoje-status-whatsapp">A verificar</dd></div>
+              <div><dt>IA local</dt><dd id="hoje-status-ia">A verificar</dd></div>
+            </dl>
+          </section>
+        </div>
+        <div class="dr-hoje-rodape">
+          <section class="dr-painel"><h3>Funil comercial</h3><dl id="hoje-funil" class="dr-funil"></dl></section>
+          <section class="dr-painel">
+            <div class="dr-status-cabecalho"><h3>Meta mensal</h3><button type="button" id="btn-editar-meta">Editar meta</button></div>
+            <strong id="hoje-meta-percentual">0%</strong>
+            <progress id="hoje-meta-barra" value="0" max="100" aria-label="Progresso da meta mensal"></progress>
+            <small id="hoje-meta-valores"></small><small id="hoje-meta-legado"></small>
+          </section>
+        </div>
+        <details id="relatorio-compromissos" class="dr-painel">
+          <summary class="cursor-pointer">Compromissos de hoje e atrasados</summary>
+          <div id="hoje-lista" class="space-y-2 mt-2"></div>
+        </details>
+      </main>
+      <main id="view-dashboard" class="hidden" aria-hidden="true"></main>
+
+      <!-- VIEW 2: EXTRATOR & BASE DE LEADS -->
+      <main id="view-extrator" class="hidden max-w-7xl w-full mx-auto p-6 space-y-5">
+        <form id="form-busca" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <label>Fonte da busca <select id="fonte-busca" class="bg-slate-950 text-white"><option value="osm">OpenStreetMap</option><option value="google">Google Maps</option></select></label>
+          
+          <div class="grid md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-5 space-y-1.5 relative">
+              <label class="text-xs font-medium text-slate-300">Nicho / Segmento (Pesquise ou selecione)</label>
+              <div class="relative">
+                <input id="input-nicho-combo" type="text" required autocomplete="off" placeholder="Digite para filtrar (ex: Clínica, Advocacia, Oficina)..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+                <div id="dropdown-nichos" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 divide-y divide-slate-800/60"></div>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 space-y-1.5">
+              <label class="text-xs font-medium text-slate-300">Cidade / Região</label>
+              <input id="input-cidade" type="text" required placeholder="Ex: Londrina, PR"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div class="md:col-span-2 flex items-center h-10">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="check-sem-site" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-0" />
+                <span>Apenas sem site</span>
+              </label>
+            </div>
+
+            <div class="md:col-span-2">
+              <button id="btn-buscar" type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition disabled:opacity-50">
+                Buscar Leads
+              </button>
+            </div>
+          </div>
+
+          <div id="cidades-recentes-bar" class="hidden flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="text-slate-500">Cidades recentes:</span>
+            <div id="cidades-recentes-lista" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="barra-paginacao" class="hidden pt-2 border-t border-slate-800/80 flex items-center justify-between">
+            <a id="credito-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="text-xs">© OpenStreetMap contributors</a> <span id="status-busca" class="text-xs text-emerald-400"></span>
+            <button id="btn-buscar-mais" type="button"
+              class="hidden px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-semibold text-emerald-300 transition disabled:opacity-50">
+              + Buscar mais 20 neste nicho
+            </button>
+          </div>
+        <div id="resultados-google" class="space-y-2 text-sm" hidden></div>
+        </form>
+
+        <!-- Barra de Filtros, Rota por Bairro e Tags -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div id="filtros-lead-base" class="flex-1"><div id="filtros-lead" class="flex flex-wrap items-center gap-2">
+            <input id="filtro-texto" type="search" aria-label="Buscar leads" placeholder="Buscar nome, telefone ou cidade"
+              class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white w-44 focus:outline-none focus:border-emerald-500" />
+            <select id="filtro-etapa" aria-label="Etapa do funil" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="todos">Todas as etapas</option>
+              <option value="novo">Novo Lead</option>
+              <option value="contatado">Abordado</option>
+              <option value="negociacao">Em Conversa</option>
+              <option value="proposta">Proposta</option>
+              <option value="fechado">Fechado</option>
+              <option value="perdido">Perdido</option>
+            </select>
+            <select aria-label="Filtrar retornos" id="filtro-hoje" class="bg-slate-950 text-xs"><option value="">Todos os retornos</option><option value="vencido">Vencidos</option><option value="hoje">Hoje</option><option value="sem">Sem próxima ação</option></select>
+            <details id="mais-filtros-lead" class="dr-filtros-extras">
+              <summary>Mais filtros<span id="contagem-filtros-ativos"></span></summary>
+              <div id="filtros-lead-avancados" class="flex flex-wrap items-end gap-2 py-2">
+              <select id="filtro-bairro" aria-label="Bairro" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="todos">Todos os bairros (Rota)</option>
+              </select>
+              <select id="filtro-oferta" aria-label="Oportunidade sugerida" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="todos">Todas as oportunidades</option>
+                <option value="site">Cross-sell: Site Piloto Grátis</option>
+                <option value="ads">Cross-sell: Google Ads</option>
+              </select>
+              <select id="filtro-ordenacao" aria-label="Ordenação" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="recentes">Mais recentes</option>
+                <option value="score">Maior Score comercial</option>
+              </select>
+              </div>
+              <button id="limpar-filtros-lead" type="button" class="dr-funil-acao">Limpar filtros</button>
+            </details>
+          </div></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-novo-lead-manual" type="button"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">
+              + Novo lead
+            </button>
+            <button id="btn-modo-cadencia" type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold transition">
+              ▶ Fila (<span id="count-fila-pronta">0</span>)
+            </button>
+            <details id="base-acoes-extras" class="dr-filtros-extras">
+              <summary>Mais ações</summary>
+              <div class="dr-filtros-acoes">
+              <button id="btn-gerar-lote" type="button" disabled
+                class="px-3.5 py-2 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 hover:bg-purple-500/30 text-xs font-semibold transition disabled:opacity-40">
+                ✦ Lote TI (<span id="contador-selecionados">0</span>)
+              </button>
+              <button id="btn-rota-maps" type="button"
+                class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 transition" title="Traçar rota presencial no Google Maps">
+                🗺️ Rota Maps
+              </button>
+              <button id="btn-exportar-csv" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+                CSV
+              </button>
+              </div>
+            </details>
+            <div id="base-acoes-selecao" class="dr-filtros-acoes" hidden>
+              <span id="base-selecionados" class="text-xs text-slate-300"></span>
+              <button id="etapa-lote-base" type="button" disabled class="dr-funil-acao">Alterar etapa</button>
+              <button id="retorno-lote-base" type="button" disabled class="dr-funil-acao">Definir retorno</button>
+              <button id="excluir-lote-base" type="button" disabled class="rounded-lg bg-rose-950 text-rose-200 px-3 py-2 disabled:opacity-50">Excluir selecionados</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela de Leads -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">Base de Leads Captados</h2>
+            <span id="contagem-filtrada" class="text-xs text-slate-400">0 empresas exibidas</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase tracking-wider">
+                <tr>
+                  <th class="px-4 py-3 w-8"><input id="check-todos" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-emerald-500" /></th>
+                  <th class="px-4 py-3">Lead e presença digital</th>
+                  <th class="px-4 py-3">Score comercial</th>
+                  <th class="px-4 py-3">Telefone</th>
+                  <th class="px-4 py-3">Serviço de interesse</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Próxima ação / retorno</th>
+                  <th class="px-4 py-3 text-right">Ações Rápidas</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-leads" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW INBOX: CHAT WHATSAPP UNIFICADO (ESTILO WHATSAPP WEB) -->
+      <main id="view-chat" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6">
+        <div class="dr-inbox bg-slate-900 border border-slate-800 rounded-2xl">
+          <!-- COLUNA ESQUERDA: LISTA DE CONVERSAS -->
+          <div class="dr-inbox-lista border-r border-slate-800 flex flex-col bg-slate-950/60 h-full overflow-hidden">
+            <div class="p-3.5 border-b border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Conversas WhatsApp</span>
+                <button id="btn-sync-chats-evo" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition">
+                  ↻ Sincronizar
+                </button>
+              </div>
+              <input id="chat-busca-input" type="text" placeholder="Buscar conversa ou número..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <div class="flex gap-1 text-[11px]">
+                <button type="button" data-cfilter="todos" class="cfilter-btn flex-1 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-semibold">Todos</button>
+                <button type="button" data-cfilter="naolidos" class="cfilter-btn flex-1 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">Não lidos</button>
+                <button type="button" data-cfilter="quentes" class="cfilter-btn flex-1 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">🔥 Transbordo</button>
+              </div>
+            </div>
+            <div id="inbox-lista-conversas" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
+          </div>
+
+          <!-- COLUNA DIREITA: JANELA DE MENSAGENS -->
+          <div class="dr-inbox-conversa flex flex-col bg-slate-900/40 overflow-hidden">
+            <!-- Cabeçalho da Conversa Selecionada -->
+            <div id="inbox-chat-header" class="hidden px-5 py-3 border-b border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 id="inbox-lead-nome" class="text-sm font-bold text-white"></h4>
+                  <span id="inbox-lead-etapa" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 uppercase font-bold"></span>
+                </div>
+                <p id="inbox-lead-info" class="text-[11px] text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-inbox-gerar-ia" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 text-xs font-semibold">
+                  ✦ Sugerir Resposta IA
+                </button>
+
+              </div>
+            </div>
+
+            <p id="inbox-alerta-ia" class="hidden dr-inbox-alerta" role="alert"></p>
+            <p id="inbox-alerta-envio" class="hidden dr-inbox-alerta" role="alert"></p>
+            <!-- Área de Balões -->
+            <div id="inbox-mensagens-area" class="flex-1 overflow-y-auto p-5 space-y-3 flex flex-col">
+              <div class="m-auto text-center space-y-2 max-w-xs">
+                <div class="w-12 h-12 rounded-2xl bg-slate-800 mx-auto flex items-center justify-center text-xl">💬</div>
+                <p class="text-xs font-semibold text-slate-300">Selecione uma conversa ao lado</p>
+                <p class="text-[11px] text-slate-500">Todas as mensagens enviadas pela Fila, respondidas pela IA e recebidas dos clientes aparecem aqui em tempo real.</p>
+              </div>
+            </div>
+
+            <!-- Barra de Envio Rápido -->
+            <div id="inbox-input-bar" class="hidden p-3.5 border-t border-slate-800 bg-slate-900 flex items-center gap-2">
+              <input id="inbox-texto-envio" type="text" placeholder="Digite sua mensagem e pressione Enter para enviar no WhatsApp..."
+                class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button id="btn-inbox-enviar" type="button" class="px-5 py-2.5 rounded-xl brand-bg font-bold text-xs transition">
+                Enviar ↗
+              </button>
+            </div>
+          </div>
+          <aside id="inbox-contexto" class="hidden dr-inbox-contexto" aria-label="Contexto do lead">
+            <h3>Contexto do lead</h3>
+            <dl>
+              <div><dt>Telefone</dt><dd id="inbox-contexto-telefone"></dd></div>
+              <div><dt>Nicho e cidade</dt><dd id="inbox-contexto-local"></dd></div>
+              <div><dt>Site</dt><dd id="inbox-contexto-site"></dd></div>
+              <div><dt>Serviço de interesse</dt><dd id="inbox-contexto-servico"></dd></div>
+              <div><dt>Etapa do funil</dt><dd id="inbox-contexto-etapa"></dd></div>
+              <div><dt>Próximo retorno</dt><dd id="inbox-contexto-retorno"></dd></div>
+            </dl>
+            <label class="dr-inbox-toggle">
+              <input id="inbox-toggle-ia" type="checkbox" role="switch" aria-label="Atendimento automático por IA">
+              <span id="inbox-estado-ia"></span>
+            </label>
+            <button id="inbox-enriquecer-lead" type="button" class="dr-funil-acao" hidden>Completar cadastro</button>
+            <button id="inbox-definir-retorno" type="button" class="dr-funil-acao">Definir retorno</button>
+            <button id="btn-inbox-abrir-ficha" type="button" class="dr-funil-acao">Abrir ficha</button>
+          </aside>
+        </div>
+      </main>
+
+      <!-- VIEW 3: FUNIL KANBAN -->
+      <main id="view-kanban" class="hidden flex-1 p-6 overflow-x-auto"><section class="bg-slate-900 rounded-xl p-4 mb-4 space-y-3">
+        <div id="filtros-lead-kanban"></div>
+        <div id="kanban-acoes-selecao" class="dr-filtros-acoes" hidden>
+          <span id="kanban-selecionados"></span>
+          <button type="button" id="fila-kanban" disabled class="rounded-lg bg-emerald-900 px-3 py-2 disabled:opacity-50">Enviar para fila</button>
+          <button type="button" id="acao-kanban" disabled class="rounded-lg bg-slate-800 px-3 py-2 disabled:opacity-50">Definir retorno</button>
+          <button type="button" id="etapa-lote-kanban" disabled class="dr-funil-acao">Alterar etapa</button>
+          <button type="button" id="excluir-lote-kanban" disabled class="rounded-lg bg-rose-950 text-rose-200 px-3 py-2 disabled:opacity-50">Excluir selecionados</button>
+        </div>
+      </section><details class="bg-slate-900 rounded-xl p-3 mb-4 dr-filtros-extras"><summary>Sites piloto</summary><label>Exibir <select id="pilotos-filtro" class="bg-slate-800"><option value="todos">Todos os pilotos</option><option value="entregar">Preciso entregar</option><option value="retorno">Preciso cobrar retorno</option></select></label><div id="pilotos-lista" class="grid gap-2 md:grid-cols-3 mt-3"></div></details>
+        <div class="dr-kanban">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="novo">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Novo Lead</span>
+              <span id="count-novo" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-novo" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="novo"></div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="contatado">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Abordado</span>
+              <span id="count-contatado" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-contatado" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="contatado"></div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="negociacao">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Em Conversa</span>
+              <span id="count-negociacao" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-negociacao" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="negociacao"></div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="proposta">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Proposta</span>
+              <span id="count-proposta" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-proposta" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="proposta"></div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="fechado">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Fechado</span>
+              <span id="count-fechado" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-fechado" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="fechado"></div>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3" data-col="perdido">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Perdido</span>
+              <span id="count-perdido" class="text-xs bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="col-perdido" class="kanban-dropzone flex-1 space-y-2.5 min-h-[300px]" data-status="perdido"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 4: CARTEIRA DE CLIENTES ATIVOS & INVENTÁRIO TI -->
+      <main id="view-clientes" class="hidden max-w-7xl w-full mx-auto p-6 space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Carteira de Clientes Ativos</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Contratos, cobrança e próximos acompanhamentos.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-semibold">
+              MRR ativo <strong id="ativos-mrr-total">R$ 0/mês</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200">Contratos de cobrança única <strong id="ativos-pontual-total">R$ 0</strong></span>
+          </div>
+        </div>
+
+        <div id="grid-clientes-ativos" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </main>
+
+      <main id="view-diagnostico" class="hidden max-w-6xl w-full mx-auto p-6 space-y-4">
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-semibold">Falhas recentes</h3>
+            <button id="diagnostico-atualizar" type="button" class="dr-funil-acao">Atualizar</button>
+          </div>
+          <p id="diagnostico-status" role="status" class="text-sm text-slate-300 py-2"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead><tr><th class="p-2" scope="col">Horário</th><th class="p-2" scope="col">Origem</th><th class="p-2" scope="col">Falha</th><th class="p-2" scope="col">Lead</th></tr></thead>
+              <tbody id="diagnostico-lista"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 5: MÉTRICAS POR NICHO -->
+      <main id="view-metricas" class="hidden max-w-7xl w-full mx-auto p-6 space-y-4">
+        <p class="text-xs text-slate-400">Base completa da agência. Receita fechada soma o valor vigente de cada contrato, incluindo uma mensalidade por contrato recorrente. Não representa pagamentos recebidos.</p>
+        <dl id="resumo-relatorios" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"></dl>
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+          <h3 class="font-semibold">Por nicho</h3>
+          <p class="text-xs text-slate-400 my-2">Conversão divide os fechados com abordagem registrada pelo total de abordados no nicho. Mover um lead ou abrir o WhatsApp não conta como envio.</p>
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-200"><tr><th scope="col" class="p-2">Nicho</th><th scope="col" class="p-2">Leads</th><th scope="col" class="p-2">Abordados</th><th scope="col" class="p-2">Em conversa / proposta</th><th scope="col" class="p-2">Fechados</th><th scope="col" class="p-2">Conversão</th><th scope="col" class="p-2">Receita fechada</th><th scope="col" class="p-2">MRR</th></tr></thead>
+            <tbody id="tabela-metricas-nicho" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </section>
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+          <h3 class="font-semibold">Por primeira abordagem</h3>
+          <p class="text-xs text-slate-400 my-2">Somente leads com abertura rastreada. Cada percentual usa o total da linha. Respostas humanas e automáticas podem se sobrepor.</p>
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-200"><tr><th scope="col" class="p-2">Nicho</th><th scope="col" class="p-2">Abertura</th><th scope="col" class="p-2">Abordados</th><th scope="col" class="p-2">Resposta humana</th><th scope="col" class="p-2">Resposta automática</th><th scope="col" class="p-2">Aceitaram prévia</th><th scope="col" class="p-2">Fechados</th></tr></thead>
+            <tbody id="metricas-abertura" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </section>
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+          <h3 class="font-semibold">Por serviço</h3>
+          <p class="text-xs text-slate-400 my-2">Cada lead conta uma vez por evento e serviço. A receita e o MRR pertencem ao serviço do contrato ativo. A conversão considera fechamentos com abordagem registrada para o mesmo serviço.</p>
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-200"><tr><th scope="col" class="p-2">Serviço</th><th scope="col" class="p-2">Abordados</th><th scope="col" class="p-2">Responderam</th><th scope="col" class="p-2">Autorizaram</th><th scope="col" class="p-2">Materiais enviados</th><th scope="col" class="p-2">Propostas</th><th scope="col" class="p-2">Fechados</th><th scope="col" class="p-2">Conversão</th><th scope="col" class="p-2">Receita fechada</th><th scope="col" class="p-2">MRR</th></tr></thead>
+            <tbody id="resultado-ofertas" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </section>
+      </main>
+
+      <!-- VIEW 6: CONFIGURAÇÕES WHITE-LABEL & SAAS -->
+      <main id="view-config" class="hidden max-w-6xl w-full mx-auto p-6 space-y-6">
+        <form id="form-config" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
+          <div class="border-b border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-white">Configurações White-Label & Parametrização SaaS</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Personalize identidade visual, catálogo dinâmico de serviços, WhatsApp QR Code, IA, equipe e chaves de API.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-abrir-wizard" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">
+                ✨ Assistente Rápido
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl brand-bg font-bold text-xs transition shadow-lg">
+                💾 Salvar Configurações
+              </button>
+            </div>
+          </div>
+
+          <!-- MENU INTERNO DE 7 SUB-ABAS -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs">
+            <button type="button" data-cfgtab="marca" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold brand-bg transition">🎨 Marca & Visual</button>
+            <button type="button" data-cfgtab="catalogo" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">📦 Catálogo de Serviços</button>
+            <button type="button" data-cfgtab="whatsapp" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">📱 WhatsApp & QR Code</button>
+            <button type="button" data-cfgtab="ia" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">🧠 Prompts & IA</button>
+            <button type="button" data-cfgtab="followup" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">⏱️ Follow-up & Funil</button>
+            <button type="button" data-cfgtab="score" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">📊 Score & Nichos</button>
+            <button type="button" data-cfgtab="equipe" class="cfgtab-btn px-3 py-2 rounded-lg font-semibold text-slate-400 hover:text-white transition">👥 Equipe</button>
+          </div>
+
+          <!-- SUB-ABA 1: IDENTIDADE VISUAL WHITE-LABEL -->
+          <div id="cfgpanel-marca" class="cfgpanel space-y-4 text-xs">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="dr-painel grid gap-2"><strong>Meta mensal de faturamento</strong>
+                <input id="cfg-meta" type="number" min="0" step="0.01" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-emerald-300" />
+              </label>
+              <label class="dr-painel grid gap-2"><strong>Chave Pix para cobrança</strong>
+                <input id="cfg-pix" type="text" placeholder="CNPJ, e-mail, telefone ou chave aleatória" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-sky-300" />
+              </label>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="grid gap-1">Nome da marca <input id="cfg-nome-marca" type="text" class="rounded-lg bg-slate-950 border border-slate-700 p-2" /></label>
+              <label class="grid gap-1">Assinatura comercial <input id="cfg-assinatura" type="text" class="rounded-lg bg-slate-950 border border-slate-700 p-2" /></label>
+            </div>
+            <details class="dr-filtros-extras bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <summary>Avançado / White-label</summary>
+              <div class="grid sm:grid-cols-2 gap-3 pt-2">
+                <label class="grid gap-1">Slogan <input id="cfg-slogan-marca" type="text" class="rounded-lg bg-slate-900 border border-slate-700 p-2" /></label>
+                <label class="grid gap-1">Iniciais do ícone <input id="cfg-iniciais-marca" type="text" maxlength="3" class="rounded-lg bg-slate-900 border border-slate-700 p-2 uppercase" /></label>
+                <label class="grid gap-1">URL da logomarca <input id="cfg-logo-url" type="url" class="rounded-lg bg-slate-900 border border-slate-700 p-2" /></label>
+                <label class="grid gap-1">Rótulo da carteira <input id="cfg-label-clientes" type="text" class="rounded-lg bg-slate-900 border border-slate-700 p-2" /></label>
+                <label class="grid gap-1">Cor principal <input id="cfg-cor-tema" type="color" value="#10b981" class="h-9 w-14 rounded-lg bg-slate-900 border border-slate-700" /></label>
+                <label class="grid gap-1">Cores predefinidas
+                  <select id="cfg-preset-cor" class="rounded-lg bg-slate-900 border border-slate-700 p-2">
+                    <option value="#10b981">Verde esmeralda</option><option value="#0ea5e9">Azul</option>
+                    <option value="#8b5cf6">Roxo</option><option value="#f59e0b">Âmbar</option><option value="#f43f5e">Coral</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <!-- SUB-ABA 2: CATÁLOGO DE SERVIÇOS 100% DINÂMICO -->
+          <div id="cfgpanel-catalogo" class="cfgpanel hidden space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+              <div>
+                <span class="font-bold text-white block">📦 Catálogo Dinâmico de Serviços / Ofertas</span>
+                <span class="text-[11px] text-slate-400">Cadastre qualquer produto ou serviço. A extração, o gerador de scripts IA e as propostas usam esta lista.</span>
+              </div>
+              <button id="btn-add-servico-catalogo" type="button" class="px-3.5 py-2 rounded-xl brand-bg font-bold text-xs transition">
+                + Adicionar Novo Serviço
+              </button>
+            </div>
+            <p class="text-slate-400">O catálogo prioriza serviços compatíveis com o status do site. A oferta padrão tem prioridade entre os compatíveis e é usada quando nenhum se encaixa.</p>
+            <div id="lista-catalogo-servicos" class="space-y-3"></div>
+          </div>
+
+          <!-- SUB-ABA 3: WHATSAPP QR CODE NATIVO, EVOLUTION API & ANTI-BAN -->
+          <div id="cfgpanel-whatsapp" class="cfgpanel hidden space-y-4 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white">Conexão WhatsApp (Evolution API)</span>
+                  <span id="badge-evo-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Desconectado</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-gerar-qrcode" type="button" class="px-3.5 py-1.5 rounded-lg brand-bg font-bold transition">
+                    📷 Conectar / Gerar QR Code
+                  </button>
+                  <button id="btn-testar-evo" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                    🔌 Testar conexão e webhook
+                  </button>
+                </div>
+              </div>
+
+              <!-- Box de Exibição do QR Code dentro do próprio CRM -->
+              <div id="box-qrcode-crm" class="hidden flex flex-col sm:flex-row items-center gap-4 bg-slate-900 border border-emerald-500/40 rounded-xl p-4">
+                <img id="img-qrcode-wa" alt="QR Code WhatsApp" class="w-44 h-44 rounded-xl bg-white p-2" />
+                <div class="space-y-1.5 text-xs">
+                  <p class="font-bold text-emerald-400">Escaneie o QR Code com seu WhatsApp</p>
+                  <p class="text-slate-300">1. Abra o WhatsApp no celular → <strong>Aparelhos conectados</strong> → <strong>Conectar aparelho</strong>.</p>
+                  <p class="text-slate-300">2. Aponte a câmera para o código ao lado e depois clique em <strong>Verificar Status</strong>.</p>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="text-slate-300 block mb-1">URL Pública HTTPS (Servidor Evolution)</label>
+                  <input id="cfg-evo-url" type="url" placeholder="https://evo.drsistemas.net.br" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">API Key Global</label>
+                  <input id="cfg-evo-key" type="password" autocomplete="off" placeholder="Chave da Evolution API" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">Nome da Instância</label>
+                  <input id="cfg-evo-instance" type="text" placeholder="dr_sistemas" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="text-[11px] text-slate-400">Webhook Exclusivo deste Workspace:</span>
+                <input id="cfg-webhook-url" type="text" readonly class="flex-1 min-w-[260px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-emerald-300 font-mono" />
+                <button id="btn-copiar-webhook" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white">Copiar</button>
+              </div>
+              <div id="cfg-diagnostico-evolution" class="mt-3 space-y-1 text-xs text-slate-300" aria-live="polite"></div>
+            </div>
+
+            <!-- Regras Anti-Ban -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <span class="font-bold text-white block">Horário, intervalos e templates da fila</span>
+              <div class="grid sm:grid-cols-5 gap-3">
+                <div>
+                  <label class="text-slate-400 block mb-1">Jitter Mínimo (s)</label>
+                  <input id="cfg-jitter-min" type="number" min="5" max="120" value="18" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Jitter Máximo (s)</label>
+                  <input id="cfg-jitter-max" type="number" min="8" max="180" value="35" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Limite Diário Envios</label>
+                  <input id="cfg-limite-diario" type="number" min="5" max="500" value="80" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Início Comercial</label>
+                  <input id="cfg-horario-inicio" type="time" value="08:00" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Fim Comercial</label>
+                  <input id="cfg-horario-fim" type="time" value="18:30" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-6">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="cfg-simular-digitando" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500" />
+                  <span class="text-slate-300">Simular "digitando..." antes de enviar</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="cfg-permitir-sabado" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500" />
+                  <span class="text-slate-300">Permitir disparos aos sábados (08:30–12:30)</span>
+                </label>
+              </div>
+              <div class="space-y-2 pt-2">
+                <h3 class="font-semibold">Templates da fila</h3>
+                <div id="cfg-templates-fila" class="space-y-2"></div>
+                <button type="button" id="cfg-adicionar-template" class="bg-slate-800 rounded-lg px-3 py-2">Adicionar template</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 4: PROMPTS & INTELIGÊNCIA ARTIFICIAL -->
+          <div id="cfgpanel-ia" class="cfgpanel hidden space-y-4 text-xs">
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="text-slate-300 block mb-1">Tom e Tamanho das Mensagens</label>
+                <select id="cfg-tom-ia" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                  <option value="consultivo">Consultivo & Equilibrado (6-8 linhas)</option>
+                  <option value="curto">Curto & Direto ao Ponto (3-4 linhas)</option>
+                  <option value="formal">Corporativo & Formal</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-slate-300 block mb-1">Limite de Respostas da IA por Lead</label>
+                <input id="cfg-limite-msgs-ia" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-300 font-bold" />
+              </div>
+              <div>
+                <label class="text-slate-300 block mb-1">Gatilhos de Transbordo Humano (vírgula)</label>
+                <input id="cfg-gatilhos-transbordo" type="text" placeholder="orçamento, reunião, preço, valor, fechar" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-slate-300 font-semibold block mb-1">Base de Conhecimento / Portfólio / FAQ da Empresa</label>
+              <textarea id="cfg-base-conhecimento" rows="3" placeholder="Cole aqui seus diferenciais, prazos, links de portfólio e perguntas frequentes para a IA consultar ao responder no WhatsApp..."
+                class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-200"></textarea>
+            </div>
+
+            <div>
+              <label class="text-slate-300 font-semibold block mb-1">Prompt Customizado do Atendimento Automático (Webhook WhatsApp)</label>
+              <textarea id="cfg-prompt-webhook" rows="3" placeholder="Instruções específicas de comportamento do robô no WhatsApp..."
+                class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-200"></textarea>
+            </div>
+            <label class="block space-y-1">
+              <span class="font-semibold text-slate-200">Mensagem padrão se a IA falhar</span>
+              <textarea id="cfg-fallback-ia" maxlength="500" rows="3" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-700"></textarea>
+              <span class="text-slate-400">Enviada uma vez para o evento com falha, antes de a equipe assumir a conversa.</span>
+            </label>
+
+            <div>
+              <label class="text-slate-300 font-semibold block mb-1">Condições Comerciais Padrão nas Propostas</label>
+              <textarea id="cfg-condicoes-proposta" rows="2" placeholder="Ex: 50% na aprovação e 50% na entrega. Pagamento via Pix ou cartão."
+                class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200"></textarea>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 5: FOLLOW-UP & FUNIL KANBAN -->
+          <div id="cfgpanel-followup" class="cfgpanel hidden space-y-4 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-white block">⏱️ Régua de Follow-up Automático</span>
+                  <span class="text-[11px] text-slate-400">A contagem começa no envio da abordagem registrada ou, se ela não tiver data, no último contato registrado. Os dois prazos usam essa mesma data. Uma resposta recebida a partir desse envio cancela a régua. Para prévias de site, o CRM usa a data de envio da prévia e aguarda 24 horas.</span>
+                </div>
+                <button id="btn-rodar-followup-agora" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 font-semibold transition">
+                  ⚡ Rodar Follow-ups Agora
+                </button>
+              </div>
+              <details class="dr-filtros-extras">
+                <summary>Prévia das mensagens de follow-up</summary>
+                <div class="grid sm:grid-cols-2 gap-2">
+                  <div><strong>Primeiro retorno</strong><pre id="cfg-previa-followup1" class="whitespace-pre-wrap mt-1 rounded-lg bg-slate-900 p-2"></pre></div>
+                  <div><strong>Encerramento</strong><pre id="cfg-previa-followup2" class="whitespace-pre-wrap mt-1 rounded-lg bg-slate-900 p-2"></pre></div>
+                </div>
+              </details>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="text-slate-300 block mb-1">1º Follow-up após (dias)</label>
+                  <input id="cfg-fu-dias-1" type="number" min="1" max="15" value="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">2º Follow-up / Encerramento (dias)</label>
+                  <input id="cfg-fu-dias-2" type="number" min="2" max="30" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-bold" />
+                </div>
+                <div class="flex flex-col justify-center gap-2 pt-3">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="cfg-followup-auto" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-emerald-500" />
+                    <span class="text-white font-semibold">Ativar disparo diário automático</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="cfg-mover-negociacao" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500" />
+                    <span class="text-slate-300">Mover etapa ao receber resposta</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nomes Customizáveis das Colunas do Kanban -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <span class="font-bold text-white block">🗂️ Nomes das Colunas do Funil Kanban</span>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div>
+                  <label class="text-slate-400 block mb-1">Etapa 1</label>
+                  <input id="cfg-col-novo" type="text" value="Novo Lead" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 font-semibold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Etapa 2</label>
+                  <input id="cfg-col-contatado" type="text" value="Abordado" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-indigo-400 font-semibold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Etapa 3</label>
+                  <input id="cfg-col-negociacao" type="text" value="Negociação" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 font-semibold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Etapa 4</label>
+                  <input id="cfg-col-proposta" type="text" value="Proposta" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-purple-400 font-semibold" />
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Etapa 5</label>
+                  <input id="cfg-col-fechado" type="text" value="Fechado" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-semibold" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Alerta Transbordo -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <span class="font-bold text-white block">🔔 Alerta de Lead Quente no WhatsApp do Responsável</span>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="text-slate-300 block mb-1">WhatsApp de Alerta com DDD</label>
+                  <input id="cfg-whatsapp-alerta" type="text" placeholder="43999999999" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-slate-300 block mb-1">Modelo da Mensagem de Alerta</label>
+                  <textarea id="cfg-template-alerta" rows="2" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200"></textarea>
+                  <div class="mt-2"><strong>Prévia do alerta com dados de exemplo</strong>
+                    <pre id="cfg-previa-alerta" class="whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-2 mt-1"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 6: SCORE & NICHOS -->
+          <div id="cfgpanel-score" class="cfgpanel hidden space-y-4 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <span class="font-bold text-white block">📊 Pesos do Score de Qualificação (0 a 100 pts)</span>
+              <div class="grid sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="text-slate-300 block mb-1">Sem site próprio (pts)</label>
+                  <input id="cfg-peso-sem-site" type="number" min="0" max="100" value="40" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">Celular / WhatsApp (pts)</label>
+                  <input id="cfg-peso-celular" type="number" min="0" max="100" value="30" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">Nicho Prioritário (pts)</label>
+                  <input id="cfg-peso-nicho" type="number" min="0" max="100" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sky-300 font-bold" />
+                </div>
+                <div>
+                  <label class="text-slate-300 block mb-1">10+ Avaliações Google (pts)</label>
+                  <input id="cfg-peso-avaliacoes" type="number" min="0" max="100" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-purple-300 font-bold" />
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <p id="cfg-total-score" role="status" class="font-semibold"></p>
+              <button id="cfg-recalcular-score" type="button" class="dr-funil-acao">Salvar pesos e recalcular base</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-slate-300 block mb-1">Cidade Padrão no Extrator</label>
+                <input id="cfg-cidade-padrao" type="text" placeholder="Londrina, PR" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+              </div>
+              <div>
+                <label class="text-slate-300 block mb-1">Nichos Personalizados Extras (vírgula)</label>
+                <input id="cfg-nichos-extras" type="text" placeholder="Ex: Clínica de Implantes, Energia Solar" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 7: EQUIPE MULTI-TENANT & CHAVES API (BYOK) -->
+          <div id="cfgpanel-equipe" class="cfgpanel hidden space-y-5 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <span class="font-bold text-white block">👥 Equipe & Vendedores deste Workspace</span>
+              <p class="text-[11px] text-slate-400">Convide vendedores (SDRs) ou sócios pelo e-mail local para trabalharem na mesma base de leads.</p>
+              <div class="grid sm:grid-cols-4 gap-2.5">
+                <input id="inv-membro-nome" type="text" placeholder="Nome do vendedor" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                <input id="inv-membro-email" type="email" placeholder="email.google@gmail.com" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                <select id="inv-membro-role" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+                  <option value="sdr">Vendedor / SDR</option>
+                  <option value="admin">Administrador</option>
+                </select>
+                <button id="btn-convidar-membro" type="button" class="px-4 py-2 rounded-xl brand-bg font-bold transition">
+                  + Convidar Membro
+                </button>
+              </div>
+              <div id="lista-membros-equipe" class="space-y-1.5 pt-2"></div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <p>IA local via Ollama. A origem dos dados OpenStreetMap é configurada no servidor.</p>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <!-- VIEW 7: PAINEL SUPER ADMIN SAAS (GESTÃO DE TENANTS / CLIENTES LICENCIADOS) -->
+      <main id="view-superadmin" class="hidden max-w-6xl w-full mx-auto p-6 space-y-6">
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-amber-300">👑 Painel Super Admin • Workspaces White-Label</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Gerencie contas licenciadas, planos ativos e suspensão de acesso em tempo real.</p>
+            </div>
+            <button id="btn-recarregar-tenants" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">
+              ↻ Atualizar Lista
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950 text-slate-400 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Marca / Workspace</th>
+                  <th class="px-4 py-3">Proprietário (E-mail)</th>
+                  <th class="px-4 py-3">Leads na Base</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-superadmin-tenants" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+  <!-- MODAL WIZARD DE ONBOARDING WHITE-LABEL (PRIMEIRO ACESSO) -->
+  <div id="wizard-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider brand-text font-bold">Configuração Inicial em 1 Minuto</span>
+          <h3 class="text-base font-bold text-white">Personalize seu CRM White-Label</h3>
+        </div>
+        <button id="btn-fechar-wizard" type="button" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-300 block mb-1">1. Nome da sua Empresa / Agência *</label>
+          <input id="wiz-marca" type="text" placeholder="Ex: Agência Impulso Digital" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-300 block mb-1">2. Seu Nome / Assinatura</label>
+            <input id="wiz-assinatura" type="text" placeholder="Ex: Carlos da Impulso" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+          </div>
+          <div>
+            <label class="text-slate-300 block mb-1">3. Cor da sua Marca</label>
+            <input id="wiz-cor" type="color" value="#10b981" class="h-9 w-full rounded-xl bg-slate-950 border border-slate-800 cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="text-slate-300 block mb-1">4. Seu Serviço Principal (Oferta 1)</label>
+          <input id="wiz-servico-1" type="text" placeholder="Ex: Criação de Sites Profissionais" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-300 block mb-1">5. Cidade Principal de Prospecção</label>
+          <input id="wiz-cidade" type="text" placeholder="Ex: Londrina, PR" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+        </div>
+      </div>
+      <button id="btn-concluir-wizard" type="button" class="w-full py-3 rounded-xl brand-bg font-bold text-xs transition">
+        Concluir & Começar a Prospectar 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO LEAD MANUAL -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <form id="form-lead-manual" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Cadastrar Lead Manualmente</h3>
+        <button type="button" id="btn-fechar-manual" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-300 block mb-1">Nome da Empresa *</label>
+          <input id="manual-nome" type="text" placeholder="Ex: Clínica Sorriso"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-300 block mb-1">Telefone / WhatsApp *</label>
+            <input id="manual-telefone" type="text" required placeholder="(43) 99999-9999"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-slate-300 block mb-1">Responsável / Decisor</label>
+            <input id="manual-decisor" type="text" placeholder="Ex: Dr. Carlos"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-300 block mb-1">Segmento / Nicho</label>
+            <input id="manual-categoria" type="text" placeholder="Ex: Escritório de Advocacia"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-slate-300 block mb-1">Endereço</label>
+            <input id="manual-endereco" type="text" placeholder="Ex: Centro, Londrina - PR"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block mb-2">Cidade <input id="manual-cidade" class="bg-slate-950 rounded p-2"></label>
+          <label class="text-slate-300 block mb-1">Website ou Instagram (opcional)</label>
+          <input id="manual-website" type="text" placeholder="Ex: https://instagram.com/..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <p id="manual-aviso" role="status" aria-live="polite"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancelar-manual" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Salvar Lead</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL FILA DE DISPARO INTELIGENTE ANTI-BAN (FASE 1) -->
+  <aside id="painel-progresso-fila" class="hidden dr-progresso-fila" aria-labelledby="progresso-fila-titulo">
+    <div class="flex justify-between items-center gap-2">
+      <strong id="progresso-fila-titulo">Acompanhamento da fila</strong>
+      <button type="button" id="progresso-fila-restaurar" class="dr-funil-acao hidden">Abrir fila</button>
+      <button type="button" id="progresso-fila-fechar" class="dr-funil-acao" hidden>Fechar</button>
+    </div>
+    <p id="progresso-fila-posicao"></p>
+    <p id="progresso-fila-empresa"></p>
+    <p id="progresso-fila-numero"></p>
+    <p id="progresso-fila-tempo" role="timer"></p>
+    <p id="progresso-fila-status" role="status"></p>
+  </aside>
+  <div id="cadencia-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Fila de Disparo</span>
+          <h3 id="cadencia-progresso" class="text-sm font-semibold text-white mt-0.5">Lead 1 de 1</h3>
+        </div>
+        <button type="button" id="btn-minimizar-cadencia" class="dr-funil-acao hidden">Minimizar</button>
+        <button type="button" id="btn-fechar-cadencia" aria-label="Fechar fila" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="dr-fila-status">
+        <span>WhatsApp: <strong id="fila-status-conexao">A verificar</strong></span>
+        <button id="fila-verificar-conexao" type="button" class="dr-funil-acao">Verificar conexão</button>
+        <p id="fila-status-envio" aria-live="polite"></p>
+      </div>
+      <!-- Filtros Rápidos da Fila -->
+      <div class="grid sm:grid-cols-3 gap-2 text-xs bg-slate-950 border border-slate-800 p-3 rounded-xl">
+        <select id="fila-filtro-nicho" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none">
+          <option value="todos">Todos os nichos</option>
+        </select>
+        <select id="fila-filtro-bairro" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none">
+          <option value="todos">Todos os bairros</option>
+        </select>
+        <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 cursor-pointer select-none">
+          <input id="fila-apenas-celular" type="checkbox" checked class="rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-0" />
+          <span>Apenas Celulares/WA</span>
+        </label>
+      </div>
+
+      <div class="space-y-3">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <h4 id="cadencia-nome" class="text-sm font-bold text-white"></h4>
+            <span id="cadencia-oferta" class="text-[10px] px-2 py-0.5 rounded-full font-semibold"></span>
+          </div>
+          <p id="cadencia-info" class="text-xs text-slate-400"></p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <label>Template <select id="template-fila" class="bg-slate-800 rounded-lg p-2"></select></label>
+            <span class="text-slate-400">Suporta <code class="text-emerald-400">{Oi|Olá}</code>, <code class="text-amber-300">{empresa}</code>, <code class="text-sky-300">{decisor}</code></span>
+          </div>
+          <textarea id="cadencia-texto" aria-label="Mensagem da fila" placeholder="Escolha um template ou digite a mensagem da fila" rows="4" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <!-- Controles Anti-Ban: Jitter Min/Max + Janela Comercial -->
+        <div class="grid sm:grid-cols-2 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-300 font-medium">Intervalo entre envios:</span>
+            <div class="flex items-center gap-1">
+              <input id="cadencia-min-seg" type="number" value="18" min="5" max="120" class="w-14 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-center" />
+              <span class="text-slate-500">a</span>
+              <input id="cadencia-max-seg" type="number" value="35" min="8" max="180" class="w-14 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-center" />
+              <span class="text-slate-400">seg</span>
+            </div>
+          </div>
+          <p id="fila-horario-config" class="text-slate-300"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btn-cadencia-pular" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+            Pular este
+          </button>
+          <button id="btn-cadencia-enviar" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+            Enviar via API & Próximo 🤖
+          </button>
+          <label>Campanha do lote
+            <select id="campanha-lote" class="bg-slate-800 rounded-lg p-2">
+              <option value="auto">Escolher por empresa</option><option value="ti">Suporte de TI</option>
+              <option value="manual">Texto da caixa acima</option>
+            </select>
+          </label>
+          <button id="btn-cadencia-lote-auto" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold text-xs transition">
+            Revisar fila
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER LATERAL DE DETALHES DO LEAD -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex justify-end">
+    <div class="bg-slate-900 border-l border-slate-800 w-full max-w-2xl h-full flex flex-col shadow-2xl">
+      <!-- Topo Drawer com Navegação Anterior / Próximo -->
+      <div class="px-6 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <button id="btn-drawer-prev" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-40">
+            ◀ Anterior
+          </button>
+          <button id="btn-drawer-next" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-40">
+            Próximo ▶
+          </button>
+          <span id="drawer-posicao" class="text-[11px] text-slate-400 ml-1">1 / 1</span>
+        </div>
+        <button id="btn-fechar-modal" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 text-base">✕</button>
+      </div>
+
+      <!-- Conteúdo Rolável do Drawer -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modal-categoria" class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold"></span>
+            <span id="modal-score-badge" class="text-[10px] px-2 py-0.5 rounded-full font-bold"></span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Principal: Assistência TI</span>
+            <span id="modal-cross-badge" class="text-[10px] px-2 py-0.5 rounded-full font-semibold"></span>
+            <span id="modal-tipo-fone" class="text-[10px] px-2 py-0.5 rounded-full font-semibold"></span>
+            <span id="modal-followup-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40"></span>
+          </div>
+          <h3 id="modal-nome" class="text-xl font-bold text-white mt-1.5"></h3>
+          <p id="modal-enriquecer" class="text-xs text-amber-300" hidden>Enriquecer cadastro: confirme o nome do contato ou da empresa.</p>
+          <p class="text-xs text-slate-300">IA: <strong id="modal-estado-ia"></strong></p>
+          <div class="grid gap-2 sm:grid-cols-2 text-xs mt-3">
+            <label>Nome <input id="modal-nome-editar" class="block w-full bg-slate-950 rounded p-2"></label>
+            <label>Nicho <input id="modal-nicho-editar" class="block w-full bg-slate-950 rounded p-2"></label>
+            <label>Cidade <input id="modal-cidade-editar" class="block w-full bg-slate-950 rounded p-2"></label>
+            <label>Serviço de interesse <input id="modal-servico-interesse" list="servicos-interesse" class="block w-full bg-slate-950 rounded p-2"></label>
+            <datalist id="servicos-interesse"><option value="Sites"><option value="Google Ads"><option value="IA"></datalist>
+          </div>
+          <p id="modal-endereco" class="text-xs text-slate-400 mt-0.5"></p>
+          <p id="modal-fonte-consulta" class="text-xs text-slate-300"></p>
+          <p id="modal-avaliacoes" class="text-xs text-slate-300"></p>
+          <p id="modal-horarios" style="white-space:pre-line" class="text-[11px] text-slate-500 mt-0.5"></p>
+
+          <!-- Botões de Enriquecimento / Descoberta de Decisor -->
+          <div class="flex flex-wrap items-center gap-2 mt-2.5">
+            <a id="link-pesquisa-google" href="#" target="_blank" rel="noopener" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+              🔍 Pesquisar no Google
+            </a>
+            <a id="link-pesquisa-insta" href="#" target="_blank" rel="noopener" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 font-semibold">
+              📸 Buscar Instagram
+            </a>
+            <a id="link-pesquisa-cnpj" href="#" target="_blank" rel="noopener" class="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">
+              🏢 Consultar CNPJ / Sócios
+            </a>
+          </div>
+        </div>
+
+        <!-- Dados Editáveis, Decisor, Etapa, Valor e Agendamento -->
+        <div class="grid sm:grid-cols-4 gap-3 text-xs bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+          <div>
+            <label class="text-slate-400 block">Telefone:</label>
+            <input id="modal-telefone-input" type="text"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white font-semibold text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <fieldset class="sm:col-span-4 border border-slate-700 rounded-xl p-3"><legend>Oportunidade comercial</legend><label>Oportunidade da empresa <select id="op-selecao" class="bg-slate-800 rounded p-1"></select></label>
+<button type="button" id="op-nova" class="brand-bg rounded px-2">Nova oportunidade</button>
+<label>Responsável comercial <input id="op-responsavel" class="bg-slate-900 p-1"></label>
+<label>Etapa da oportunidade <select id="op-etapa" class="bg-slate-800 p-1"><option value="novo">Nova</option><option value="contatado">Contato</option><option value="negociacao">Negociação</option><option value="proposta">Proposta</option><option value="fechado">Venda fechada</option><option value="adiado">Adiada</option><option value="perdido">Perdida</option></select></label>
+<details><summary>Histórico desta oportunidade</summary><ul id="op-historico"></ul></details><p id="op-origem"></p><div class="grid gap-2 sm:grid-cols-3"><label>Necessidade nas palavras do cliente<input id="op-necessidade" type="text" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Oferta em negociação<input id="op-oferta" type="text" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Próximo passo combinado<input id="op-passo" type="text" list="op-sugestoes" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Com quem foi combinado<input id="op-comQuem" type="text" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Data e hora local<input id="op-quando" type="datetime-local" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Implantação (R$)<input id="op-implantacao" type="number" min="0" step="any" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Mensalidade (R$)<input id="op-mensalidade" type="number" min="0" step="any" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Tempo comercial acumulado (min)<input id="op-minutos" type="number" min="0" step="any" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label><label>Motivo da perda ou adiamento<input id="op-encerramento" type="text" class="block w-full bg-slate-900 border border-slate-700 rounded p-1"></label></div><datalist id="op-sugestoes"></datalist>
+            <button id="op-salvar" type="button" class="brand-bg rounded px-3 py-1 mt-2">Salvar oportunidade</button>
+            <button id="op-concluir" type="button" class="rounded bg-slate-800 px-3 py-1">Concluir compromisso</button></fieldset>
+          <div>
+            <label class="text-slate-400 block">Decisor / Responsável:</label>
+            <input id="modal-decisor" type="text" placeholder="Ex: Dra. Ana"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-amber-200 font-semibold text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-slate-400 block">Etapa do Funil:</label>
+            <p id="modal-etapa" class="text-white font-semibold"></p>
+            <p id="modal-motivo-perda" class="text-slate-400"></p>
+            <button id="modal-alterar-etapa" type="button" class="dr-funil-acao">Alterar etapa</button>
+          </div>
+          <div>
+            <label class="text-slate-400 block">Valor (R$) & Tipo:</label>
+            <div class="flex gap-1 mt-0.5">
+              <input id="modal-valor" type="number" min="0" step="0.01" placeholder="0"
+                class="w-1/2 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-xs focus:outline-none focus:border-emerald-500" />
+              <select id="modal-tipo-receita" class="w-1/2 px-1 py-1 rounded bg-slate-900 border border-slate-700 text-cyan-300 text-[10px] font-semibold focus:outline-none">
+                <option value="recorrente">Mensal</option>
+                <option value="pontual">Avulso</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-slate-400 block">Próximo Retorno:</label>
+            <label class="block">Canal preferido <select id="pref-canal" class="bg-slate-900"><option value="">A confirmar</option><option>WhatsApp</option><option>Ligação</option><option>E-mail</option><option>Presencial</option></select></label>
+<label class="block">Horário combinado <input id="pref-hora" class="bg-slate-900" placeholder="Sexta após as 14h" maxlength="100"></label>
+<label class="block">Etapa do piloto <select id="fase-painel" class="bg-slate-900"><option value="">Conforme registros</option><option>Briefing recebido</option><option>Em produção</option><option>Prévia enviada</option><option>Ajustes solicitados</option><option>Aprovado</option></select></label>
+<div id="entrega-checklist"></div><label class="block text-xs">Próxima ação<input id="modal-acao-comercial" maxlength="250" class="block w-full bg-slate-950 text-white" placeholder="Ex.: Enviar prévia do site"></label>
+            <input aria-label="Data de retorno" id="modal-data-retorno" type="date"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-emerald-500" />
+            <label class="block">Hora <input id="modal-hora-retorno" type="time" class="bg-slate-900 rounded p-1"></label>
+          </div>
+          <div>
+            <label class="text-slate-400 block">Bairro / Rota:</label>
+            <input id="modal-bairro" type="text" placeholder="Ex: Gleba Palhano"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-slate-400 block">Etiquetas (Tags separadas por vírgula):</label>
+            <input id="modal-tags" type="text" placeholder="Ex: #RedeInstavel, #SemBackup, #Clinica"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-purple-300 text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-slate-400">Status do site
+              <select id="modal-status-site" class="bg-slate-900 rounded p-2">
+                <option value="a_verificar">A verificar</option><option value="sem_site">Sem site</option><option value="com_site">Possui site</option>
+              </select>
+            </label>
+            <label for="modal-site-input" class="text-slate-400 block">URL opcional</label>
+            <input id="modal-site-input" type="text" placeholder="https://"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-sky-400 text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-slate-400 block">URL do Site Piloto Publicado:</label>
+            <input id="modal-url-piloto" type="text" placeholder="Ex: https://piloto-empresa.web.app"
+              class="w-full mt-0.5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-300 text-xs focus:outline-none focus:border-emerald-500" />
+            <p id="tarefa-atual" class="text-amber-300 mt-2"></p>
+            <button type="button" id="assumir-comercial" class="rounded bg-slate-800 p-1">Assumir atendimento</button>
+            <button type="button" id="concluir-comercial" class="rounded bg-slate-800 p-1">Concluir pendência</button>
+            <button type="button" id="entregue-comercial" class="rounded bg-slate-800 p-1">Registrar outro material enviado</button>
+            <p id="piloto-etapa" class="mt-2 text-xs text-emerald-300" aria-live="polite"></p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" id="piloto-publicar" class="rounded bg-slate-800 px-2 py-1">Registrar publicação</button>
+              <button type="button" id="piloto-confirmar" class="rounded bg-slate-800 px-2 py-1 disabled:opacity-50">Confirmar envio já realizado</button>
+            </div>
+          </div>
+
+          <div id="modal-auditoria-box" class="hidden sm:col-span-4 border-t border-slate-800/80 pt-2">
+            <span id="modal-auditoria" class="text-[11px] text-amber-300"></span>
+          </div>
+        </div>
+
+        <!-- Sugestão de Cadência -->
+        <div id="cadencia-dica-box" class="bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">Próximo passo recomendado: <strong id="cadencia-dica-texto" class="text-emerald-400">1º Contato (Assistência TI)</strong></span>
+          <span id="cadencia-toques-texto" class="text-slate-500">0 toques registados</span>
+        </div>
+
+        <!-- Abas internas do Drawer -->
+        <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2">
+          <button type="button" data-mtab="abordagem" class="mtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950">Abordagem</button>
+          <button type="button" data-mtab="objecoes" class="mtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Objeções</button>
+          <button type="button" data-mtab="piloto" class="mtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Propostas & Piloto</button>
+          <button type="button" data-mtab="inventario" class="mtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Inventário TI & Relatório</button>
+          <button type="button" data-mtab="historico" class="mtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Histórico</button>
+        </div>
+
+        <!-- SUB-ABA 1: ABORDAGEM -->
+        <div id="mpanel-abordagem" class="space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-gerar-ti" type="button" class="text-[11px] px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30 font-bold transition disabled:opacity-50">
+              ★ Script Assistência TI
+            </button>
+            <button id="btn-gerar-site" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 font-semibold transition disabled:opacity-50">
+              ✦ Script Site
+            </button>
+            <button id="btn-gerar-ads" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 font-semibold transition disabled:opacity-50">
+              ✦ Script Google Ads
+            </button>
+            <button id="btn-gerar-cross-ativo" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 font-semibold transition disabled:opacity-50">
+              🚀 Cross-sell Ativo
+            </button>
+            <button id="btn-gerar-followup" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 font-semibold transition disabled:opacity-50">
+              ✦ Follow-up 48h
+            </button>
+            <button id="btn-gerar-ultima" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 font-semibold transition disabled:opacity-50">
+              ✦ Última Tentativa
+            </button>
+            <button id="btn-gerar-piloto-pronto" type="button" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-teal-500/20 border border-teal-500/40 text-teal-300 hover:bg-teal-500/30 font-semibold transition disabled:opacity-50">
+              ✦ Entrega Piloto
+            </button>
+          </div>
+          <textarea id="modal-mensagem-ia" rows="6" placeholder="Clique em '★ Script Assistência TI' (carro-chefe) ou escolha outra abordagem..."
+            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="modal-ia-auto" type="checkbox" role="switch" aria-label="Atendimento automático por IA" class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0" /> <button type="button" id="retomar-piloto" class="hidden rounded bg-slate-800 px-2 py-1">Reativar após briefing</button><span id="status-aviso-piloto"></span>
+              <span class="font-semibold text-emerald-300">🤖 Resposta Automática IA (Webhook) ativa neste lead</span>
+            </label>
+            <button id="btn-enviar-evo-drawer" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              Enviar Direto via API 🤖
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-semibold text-slate-400 block">Conversa WhatsApp (Envios API, Áudios Transcritos & Respostas):</span>
+            <div id="modal-chat-baloes" class="max-h-44 overflow-y-auto space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
+              <p class="text-slate-500">Nenhuma mensagem trocada via API ainda.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="input-chat-manual" type="text" placeholder="Responder manualmente por aqui sem pegar o celular..."
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button id="btn-enviar-chat-manual" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-xs transition">
+                Enviar ↗
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 2: QUEBRA DE OBJEÇÕES -->
+        <div id="mpanel-objecoes" class="hidden space-y-3">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-300">O que o cliente respondeu no WhatsApp?</label>
+            <div class="flex gap-2">
+              <input id="input-objecao" type="text" placeholder="Ex: Já temos um técnico que atende quando precisa / Agora estamos sem orçamento"
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button id="btn-quebrar-objecao" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition disabled:opacity-50">
+                ✦ Gerar Respostas
+              </button>
+            </div>
+          </div>
+          <textarea id="modal-respostas-objecao" rows="7" placeholder="A resposta à última objeção aparece aqui..."
+            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <!-- SUB-ABA 3: PROPOSTAS & SITE PILOTO -->
+        <div id="mpanel-piloto" class="hidden space-y-4">
+          <div class="space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-white">Proposta Comercial Estruturada</label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="select-modelo-proposta" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-emerald-300 font-semibold focus:outline-none">
+                  <option value="ti_mensal">TI: Plano Mensal Preventivo</option>
+                  <option value="ti_avulso">TI: Chamado Avulso / Otimização</option>
+                  <option value="site_definitivo">Cross-sell: Site Definitivo</option>
+                  <option value="google_ads">Cross-sell: Google Ads</option>
+                </select>
+                <button id="btn-aplicar-preco-padrao" type="button" class="text-[11px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300" title="Puxar valor da tabela de preços">
+                  $ Preço Padrão
+                </button>
+                <button id="btn-gerar-proposta" type="button" class="text-[11px] px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 font-semibold disabled:opacity-50">
+                  ✦ Gerar Proposta
+                </button>
+                <button id="btn-copiar-proposta" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Copiar</button>
+              </div>
+            </div>
+            <textarea id="modal-proposta" rows="5" placeholder="Selecione o modelo e clique em Gerar Proposta..."
+              class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div class="bg-slate-950 border border-amber-500/20 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-amber-300">Cross-sell: Gerador de Site Piloto (HTML)</h4>
+                <p class="text-[11px] text-slate-400">Para clientes sem site próprio: gere a landing page piloto em 1 clique.</p>
+              </div>
+              <button id="btn-gerar-html-piloto" type="button" class="text-[11px] px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition disabled:opacity-50">
+                ⚡ Gerar Página Piloto
+              </button>
+            </div>
+            <div id="acoes-html-piloto" class="hidden flex flex-wrap items-center gap-2 pt-1">
+              <button id="btn-preview-piloto" type="button" class="text-[11px] px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 font-semibold">
+                👁 Visualizar ao Vivo
+              </button>
+              <button id="btn-baixar-piloto" type="button" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">
+                ⬇ Baixar index.html
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-300">Briefing / Copywriting do Site Piloto</label>
+              <div class="flex gap-2">
+                <button id="btn-copiar-briefing" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Copiar</button>
+                <button id="btn-gerar-briefing" type="button" class="text-[11px] px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 hover:bg-purple-500/30 font-semibold disabled:opacity-50">
+                  ✦ Gerar Briefing
+                </button>
+              </div>
+            </div>
+            <textarea id="modal-briefing" rows="2" placeholder="Estrutura e copywriting detalhado..."
+              class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 focus:outline-none focus:border-purple-500"></textarea>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 4: INVENTÁRIO TI & RELATÓRIO DE VISITA -->
+        <div id="mpanel-inventario" class="hidden space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3 text-xs bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <div>
+              <label class="text-slate-400 block mb-1">Qtd. PCs / Notebooks</label>
+              <input id="inv-pcs" type="text" placeholder="Ex: 5 desktops + 2 notebooks"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Rede / Roteadores / Internet</label>
+              <input id="inv-rede" type="text" placeholder="Ex: Vivo Fibra + Roteador TP-Link"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Impressoras / Periféricos</label>
+              <input id="inv-impressoras" type="text" placeholder="Ex: Epson L3250 Wi-Fi + Térmica"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Próxima Manutenção Preventiva</label>
+              <input id="inv-proxima-preventiva" type="date"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-slate-400 block mb-1">Observações Técnicas / Sistema / Senhas de Rede</label>
+              <input id="inv-sistema" type="text" placeholder="Ex: Sistema OdontoCloud, AnyDesk ID, Backup Google Drive"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200" />
+            </div>
+          </div>
+
+          <div class="space-y-2 bg-slate-950 border border-cyan-500/20 rounded-xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-cyan-300">Relatório Técnico de Visita / Manutenção (WhatsApp)</label>
+              <div class="flex gap-2">
+                <button id="btn-gerar-relatorio-ti" type="button" class="text-[11px] px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 font-semibold disabled:opacity-50">
+                  ✦ Gerar Relatório Técnico
+                </button>
+                <button id="btn-enviar-relatorio-wa" type="button" class="text-[11px] px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold">
+                  Enviar no WA ↗
+                </button>
+              </div>
+            </div>
+            <input id="inv-resumo-servico" type="text" placeholder="Descreva o que foi feito hoje (opcional, ex: Troca SSD recepção + ajuste Wi-Fi)..."
+              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+            <textarea id="modal-relatorio-ti" rows="4" placeholder="O relatório técnico formatado aparecerá aqui..."
+              class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200"></textarea>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 5: HISTÓRICO & NOTAS -->
+        <div id="mpanel-historico" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="modal-nova-nota" type="text" placeholder="Registar interação (ex: Agendado check-up presencial quinta às 14h)..."
+              class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-emerald-500" />
+            <button id="btn-add-historico" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">
+              + Registar
+            </button>
+          </div>
+          <div id="modal-timeline" class="max-h-56 overflow-y-auto space-y-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Rodapé Fixo do Drawer -->
+      <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-excluir-lead" type="button" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
+          Excluir Lead
+        </button>
+        <div class="flex items-center gap-2.5 flex-1 justify-end">
+          <button id="btn-salvar-notas" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">
+            Guardar Alterações
+          </button>
+          <button id="btn-whatsapp" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 text-emerald-300 font-semibold text-xs transition">
+            WhatsApp Web ↗
+          </button>
+          <button id="btn-enviar-api-footer" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20">
+            Disparar via API 🤖
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="enriquecer-lead-dialog" class="dr-lead-dialog" aria-labelledby="enriquecer-lead-titulo">
+    <form class="grid gap-3">
+      <h2 id="enriquecer-lead-titulo" class="font-bold">Completar cadastro</h2>
+      <p id="enriquecer-lead-telefone" class="text-sm text-slate-300"></p>
+      <label>Nome do contato ou empresa <input id="enriquecer-nome" maxlength="150"></label>
+      <label>Nicho <input id="enriquecer-categoria" maxlength="120"></label>
+      <label>Cidade <input id="enriquecer-cidade" maxlength="120"></label>
+      <label>Status do site <select id="enriquecer-statusSite"></select></label>
+      <label>URL do site <input id="enriquecer-website" inputmode="url" maxlength="2048" placeholder="https://empresa.com.br"></label>
+      <p id="enriquecer-lead-erro" role="alert" class="text-rose-300"></p>
+      <div class="flex gap-3"><button type="button" data-fechar-dialog>Cancelar</button><button class="brand-bg rounded-lg p-2">Salvar cadastro</button></div>
+    </form>
+  </dialog>
+  <dialog id="acao-lote-dialog" class="dr-lead-dialog" aria-labelledby="acao-lote-titulo">
+    <form class="grid gap-3">
+      <h2 id="acao-lote-titulo" class="font-bold">Próximo retorno</h2>
+      <p class="text-xs text-slate-300">Preencha data e hora ou registre uma próxima ação.</p>
+      <div class="flex flex-wrap gap-3">
+        <label>Data <input id="acao-lote-retorno" type="date"></label>
+        <label>Hora <input id="acao-lote-hora" type="time"></label>
+      </div>
+      <label>Ação rápida
+        <select id="acao-lote-rapida">
+          <option value="">Escolher ação</option><option>Ligar</option><option>Responder no WhatsApp</option>
+          <option>Enviar proposta</option><option>Enviar prévia do site</option><option>Confirmar dados</option>
+        </select>
+      </label>
+      <label>Próxima ação <input id="acao-lote-texto" maxlength="250"></label>
+      <p id="acao-lote-erro" role="alert" class="text-rose-300"></p>
+      <div class="flex gap-3"><button type="button" data-fechar-dialog>Cancelar</button><button class="brand-bg rounded-lg p-2">Salvar retorno</button></div>
+    </form>
+  </dialog>
+  <dialog id="etapa-lead-dialog" class="dr-lead-dialog" aria-labelledby="etapa-lead-titulo">
+    <form class="grid gap-3">
+      <h2 id="etapa-lead-titulo" class="font-bold">Alterar etapa</h2>
+      <label>Etapa de destino <select id="etapa-lead-destino" required></select></label>
+      <label id="etapa-lead-valor-label">Valor por lead (R$) <input id="etapa-lead-valor" type="number" min="0.01" step="0.01"></label>
+      <small id="etapa-lead-valor-ajuda">Em branco, usa o valor positivo já registrado para cada lead.</small>
+      <fieldset id="etapa-contrato" hidden class="grid gap-2 border border-slate-700 rounded-lg p-2">
+        <legend>Contrato</legend>
+        <label>Serviço contratado <input id="contrato-servico" maxlength="150" list="servicos-interesse"></label>
+        <label>Modelo de cobrança <select id="contrato-cobranca"><option value="">Escolher</option><option value="pontual">Cobrança única</option><option value="recorrente">Mensal recorrente (MRR)</option></select></label>
+        <label>Data de início <input id="contrato-inicio" type="date"></label>
+        <label>Próximo acompanhamento ou renovação <input id="contrato-acompanhamento" type="date"></label>
+      </fieldset>
+      <label><span id="etapa-lead-motivo-label">Motivo</span> <input id="etapa-lead-motivo" maxlength="250"></label>
+      <p id="etapa-lead-erro" role="alert" class="text-rose-300"></p>
+      <div class="flex gap-3"><button type="button" data-fechar-dialog>Cancelar</button><button class="brand-bg rounded-lg p-2">Salvar etapa</button></div>
+    </form>
+  </dialog>
+  <dialog id="revisao-fila" class="bg-slate-900 text-white rounded-xl p-5" style="margin:auto;width:min(92vw,680px);max-height:85vh">
+    <h2 class="font-bold">Revisão das abordagens</h2>
+    <p id="revisao-resumo"></p><div id="revisao-itens" style="max-height:52vh;overflow:auto"></div>
+    <form method="dialog" class="flex gap-3 mt-3"><button value="cancelar">Voltar</button>
+    <button type="button" id="confirmar-fila" class="brand-bg rounded-lg p-2">Enviar mensagens revisadas</button></form>
+  </dialog>
+  <script type="module" src="/login.mjs"></script>
+<dialog id="operacao-dialog" class="bg-slate-900 text-white rounded-xl p-5"><form method="dialog"><h2 id="operacao-titulo"></h2><div id="operacao-conteudo"></div><button value="cancelar">Cancelar</button> <button id="operacao-ok" value="salvar">Salvar</button></form></dialog></body></html>

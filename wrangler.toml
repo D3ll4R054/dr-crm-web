@@ -1,0 +1,22 @@
+name = "dr-crm"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dr-crm-db"
+database_id = "COLE_AQUI_O_ID_DO_D1"
+
+[vars]
+EVOLUTION_URL = "https://evo.drsistemas.net.br"
+AI_PROVIDER = "groq"
+AI_MODEL = "llama-3.3-70b-versatile"
+
+[triggers]
+# 10:00 America/Sao_Paulo (segunda a sábado)
+crons = ["0 13 * * 1-6"]

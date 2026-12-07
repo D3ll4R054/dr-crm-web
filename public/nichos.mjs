@@ -1,0 +1,1 @@
+export default ["Academias", "Clínicas odontológicas", "Clínicas", "Escritórios de advocacia", "Lojas de roupas", "Psicólogos", "Farmácias", "Restaurantes", "Supermercados", "Oficinas", "Hotéis", "Pet shops", "Contabilidade", "Padarias", "Cabeleireiros", "Escolas"];

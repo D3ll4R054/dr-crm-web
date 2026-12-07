@@ -1,0 +1,30 @@
+.dr-kanban { display: grid; grid-template-columns: repeat(6, minmax(11.75rem, 1fr)); gap: .75rem; min-width: 74rem; }
+.dr-kanban-card { display: grid; gap: .45rem; background: #0a1324; border: 1px solid #2b3a51; border-radius: .75rem; padding: .7rem; font-size: .78rem; }
+.dr-kanban-card strong { overflow-wrap: anywhere; }
+.dr-kanban-card small { color: #bdc9dc; font-size: .73rem; }
+.dr-kanban-card .dr-card-tag { color: #9cebd1; background: #173038; border-radius: .3rem; padding: .15rem .35rem; overflow-wrap: anywhere; }
+.dr-card-dados, .dr-card-botoes { display: flex; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.dr-funil-acao { padding: .4rem .65rem; border: 1px solid #3b4d66; border-radius: .5rem; color: #e2e8f0; background: #1b2940; font-size: .75rem; }
+.dr-funil-acao:disabled { opacity: .5; }
+.dr-funil-acao:focus-visible, .dr-kanban-card button:focus-visible { outline: 2px solid #9cebd1; outline-offset: 2px; }
+.dr-lead-dialog { margin: auto; box-sizing: border-box; width: min(92vw, 30rem); max-height: 90vh; overflow: auto; padding: 1.2rem; color: #f1f5f9; background: #111c30; border: 1px solid #3b4d66; border-radius: .85rem; }
+.dr-lead-dialog::backdrop { background: #020617b8; }
+.dr-lead-dialog label { display: grid; gap: .25rem; font-size: .82rem; }
+.dr-lead-dialog input, .dr-lead-dialog select { min-width: 0; padding: .45rem .65rem; border: 1px solid #52647f; border-radius: .4rem; color: #f1f5f9; background: #101827; color-scheme: dark; }
+.dr-lead-dialog [role="alert"]:empty { display: none; }
+
+.dr-lead-dialog [hidden] { display: none; }
+
+.dr-filtros-extras { font-size: .78rem; min-width: 0; }
+.dr-filtros-extras summary { color: #c9d7e9; cursor: pointer; padding: .35rem .15rem; }
+.dr-filtros-extras summary:hover { color: #f1f5f9; }
+.dr-filtros-extras summary:focus-visible, .dr-card-nome:focus-visible { outline: 2px solid #9cebd1; outline-offset: 2px; }
+.dr-filtros-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; font-size: .75rem; }
+#base-acoes-selecao { width: 100%; border-top: 1px solid #334155; padding-top: .45rem; }
+.dr-card-nome { text-align: left; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.dr-card-nome:hover { text-decoration: underline; }
+.dr-kanban-card .mover-card { padding: .15rem .4rem; }
+#filtro-texto { width: min(100%, 18rem); }
+#mais-filtros-lead .dr-funil-acao { margin-bottom: .35rem; }
+.dr-filtros-extras[hidden], .dr-filtros-acoes[hidden], #filtros-lead-avancados > [hidden],
+#base-acoes-extras [hidden], #inbox-enriquecer-lead[hidden] { display: none; }
