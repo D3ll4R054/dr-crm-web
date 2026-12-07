@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "dr-crm-db"
-database_id = "COLE_AQUI_O_ID_DO_D1"
+database_id = "6d03aeab-0377-471a-86f8-2ddd67f2600f"
 
 [vars]
 EVOLUTION_URL = "https://evo.drsistemas.net.br"
