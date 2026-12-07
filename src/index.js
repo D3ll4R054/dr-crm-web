@@ -86,6 +86,20 @@ export default {
 
     if (!conta) return json({ error: "Entre novamente." }, 401);
 
+    if (rota === "/api/rpc/statusEvolution") {
+      const baseUrl = String(env.EVOLUTION_URL || "https://evo.drsistemas.net.br").replace(/\/+$/, "");
+      const instance = encodeURIComponent(env.EVOLUTION_INSTANCE || "dr_sistemas_local");
+      const apiKey = env.EVOLUTION_API_KEY || "DR_SISTEMAS_SECRET_2026";
+      const resp = await fetch(`${baseUrl}/instance/connectionState/${instance}`, {
+        headers: { apikey: apiKey },
+      });
+      const data = await resp.json().catch(() => ({}));
+      return json(
+        { status: resp.status, instance: env.EVOLUTION_INSTANCE || "dr_sistemas_local", data },
+        resp.ok ? 200 : resp.status
+      );
+    }
+
     if (rota === "/api/rpc/listarLeadsTenant") {
       const snap = await db.collection("leads").get();
       return json({ leads: snap.docs.map((d) => ({ id: d.id, ...d.data() })) });
@@ -111,10 +125,10 @@ export default {
   async scheduled(event, env, ctx) {
     const db = createDb(env.DB);
     ctx.waitUntil(
-      db.collection("jobs").doc(`followup-${new Date().toISOString().slice(0, 10)}`).set({
-        executadoEm: Date.now(),
-        cron: event.cron,
-      }, { merge: true })
+      db
+        .collection("jobs")
+        .doc(`followup-${new Date().toISOString().slice(0, 10)}`)
+        .set({ executadoEm: Date.now(), cron: event.cron }, { merge: true })
     );
   },
 };
