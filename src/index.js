@@ -3,7 +3,11 @@ import { createDb } from "./d1-store.js";
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...headers,
+    },
   });
 
 async function sha256Hex(str) {
@@ -15,6 +19,47 @@ function randomHex(bytes = 32) {
   const arr = new Uint8Array(bytes);
   crypto.getRandomValues(arr);
   return [...arr].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function limparTelefone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10 || digits.length === 11) {
+    return `55${digits}`;
+  }
+  return digits;
+}
+
+function getEvolutionConfig(env, body = {}) {
+  const baseUrl = String(env.EVOLUTION_URL || "https://evo.drsistemas.net.br").replace(/\/+$/, "");
+  const instanceName = String(body.instance || env.EVOLUTION_INSTANCE || "dr_sistemas_local").trim();
+  const apiKey = String(env.EVOLUTION_API_KEY || "DR_SISTEMAS_SECRET_2026").trim();
+  return {
+    baseUrl,
+    instanceName,
+    instanceEncoded: encodeURIComponent(instanceName),
+    apiKey,
+  };
+}
+
+async function evoRequest(env, path, { method = "GET", payload, body } = {}) {
+  const cfg = getEvolutionConfig(env, body);
+  const url = `${cfg.baseUrl}${path.replace("{instance}", cfg.instanceEncoded)}`;
+  const headers = {
+    apikey: cfg.apiKey,
+  };
+  if (payload !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const resp = await fetch(url, {
+    method,
+    headers,
+    body: payload !== undefined ? JSON.stringify(payload) : undefined,
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  return { ok: resp.ok, status: resp.status, instance: cfg.instanceName, data };
 }
 
 export default {
@@ -59,7 +104,11 @@ export default {
     if (rota === "/api/session") return json(conta || null);
 
     if (rota === "/api/logout") {
-      if (sid) await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(await sha256Hex(sid)).run();
+      if (sid) {
+        await env.DB.prepare("DELETE FROM sessions WHERE token = ?")
+          .bind(await sha256Hex(sid))
+          .run();
+      }
       return json(true, 200, {
         "Set-Cookie": "drsid=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
       });
@@ -69,8 +118,19 @@ export default {
       const email = String(body.email || "").trim().toLowerCase();
       const senha = String(body.senha || "");
       if (!email || !senha) return json({ error: "Informe e-mail e senha." }, 400);
-      const contaDb = await env.DB.prepare("SELECT email, uid FROM accounts WHERE email = ?").bind(email).first();
+
+      const contaDb = await env.DB.prepare("SELECT email, uid, salt, hash FROM accounts WHERE email = ?")
+        .bind(email)
+        .first();
       if (!contaDb) return json({ error: "E-mail ou senha incorretos." }, 401);
+
+      if (contaDb.salt && contaDb.hash) {
+        const h1 = await sha256Hex(`${contaDb.salt}${senha}`);
+        const h2 = await sha256Hex(`${senha}${contaDb.salt}`);
+        if (contaDb.hash !== h1 && contaDb.hash !== h2) {
+          return json({ error: "E-mail ou senha incorretos." }, 401);
+        }
+      }
 
       const token = randomHex(32);
       const expires = Date.now() + 43200000;
@@ -86,17 +146,135 @@ export default {
 
     if (!conta) return json({ error: "Entre novamente." }, 401);
 
-    if (rota === "/api/rpc/statusEvolution") {
-      const baseUrl = String(env.EVOLUTION_URL || "https://evo.drsistemas.net.br").replace(/\/+$/, "");
-      const instance = encodeURIComponent(env.EVOLUTION_INSTANCE || "dr_sistemas_local");
-      const apiKey = env.EVOLUTION_API_KEY || "DR_SISTEMAS_SECRET_2026";
-      const resp = await fetch(`${baseUrl}/instance/connectionState/${instance}`, {
-        headers: { apikey: apiKey },
+    // Status da instância Evolution
+    if (rota === "/api/rpc/statusEvolution" || rota === "/api/evolution/status") {
+      const res = await evoRequest(env, "/instance/connectionState/{instance}", {
+        method: "GET",
+        body,
       });
-      const data = await resp.json().catch(() => ({}));
       return json(
-        { status: resp.status, instance: env.EVOLUTION_INSTANCE || "dr_sistemas_local", data },
-        resp.ok ? 200 : resp.status
+        { status: res.status, instance: res.instance, data: res.data },
+        res.ok ? 200 : res.status
+      );
+    }
+
+    // Conectar / QR Code da instância Evolution
+    if (rota === "/api/rpc/conectarEvolution" || rota === "/api/evolution/connect") {
+      const res = await evoRequest(env, "/instance/connect/{instance}", {
+        method: "GET",
+        body,
+      });
+      return json(
+        { status: res.status, instance: res.instance, data: res.data },
+        res.ok ? 200 : res.status
+      );
+    }
+
+    // Desconectar instância Evolution
+    if (rota === "/api/rpc/desconectarEvolution" || rota === "/api/evolution/logout") {
+      const res = await evoRequest(env, "/instance/logout/{instance}", {
+        method: "DELETE",
+        body,
+      });
+      return json(
+        { status: res.status, instance: res.instance, data: res.data },
+        res.ok ? 200 : res.status
+      );
+    }
+
+    // Verificar número no WhatsApp
+    if (rota === "/api/rpc/verificarNumero" || rota === "/api/evolution/check-number") {
+      const listaBruta = Array.isArray(body.numbers) ? body.numbers : [body.number || body.telefone];
+      const numbers = listaBruta.map(limparTelefone).filter(Boolean);
+      if (!numbers.length) {
+        return json({ error: "Informe ao menos um número de telefone." }, 400);
+      }
+
+      const res = await evoRequest(env, "/chat/whatsappNumbers/{instance}", {
+        method: "POST",
+        body,
+        payload: { numbers },
+      });
+      return json(
+        { status: res.status, instance: res.instance, data: res.data },
+        res.ok ? 200 : res.status
+      );
+    }
+
+    // Enviar mensagem de texto
+    if (
+      rota === "/api/rpc/enviarMensagem" ||
+      rota === "/api/rpc/enviarTexto" ||
+      rota === "/api/evolution/send-text"
+    ) {
+      const number = limparTelefone(body.number || body.telefone || body.remoteJid);
+      const text = String(body.text || body.mensagem || body.texto || "").trim();
+      if (!number) return json({ error: "Telefone/número inválido." }, 400);
+      if (!text) return json({ error: "Informe o texto da mensagem." }, 400);
+
+      const payload = { number, text };
+      if (body.delay != null) payload.delay = Number(body.delay) || 0;
+      if (body.linkPreview != null) payload.linkPreview = Boolean(body.linkPreview);
+
+      const res = await evoRequest(env, "/message/sendText/{instance}", {
+        method: "POST",
+        body,
+        payload,
+      });
+
+      if (body.leadId) {
+        const leadRef = db.collection("leads").doc(String(body.leadId));
+        const leadSnap = await leadRef.get();
+        if (leadSnap.exists) {
+          await leadRef.update({
+            ultimaMensagemEm: Date.now(),
+            ultimaMensagemTexto: text,
+            ultimoStatusEnvio: res.ok ? "enviado" : "erro",
+          });
+        }
+      }
+
+      return json(
+        {
+          ok: res.ok,
+          status: res.status,
+          instance: res.instance,
+          number,
+          data: res.data,
+        },
+        res.ok ? 200 : res.status
+      );
+    }
+
+    // Enviar mídia
+    if (rota === "/api/rpc/enviarMidia" || rota === "/api/evolution/send-media") {
+      const number = limparTelefone(body.number || body.telefone || body.remoteJid);
+      const mediatype = String(body.mediatype || body.tipo || "image").trim();
+      const media = String(body.media || body.url || "").trim();
+      if (!number) return json({ error: "Telefone/número inválido." }, 400);
+      if (!media) return json({ error: "Informe a URL ou base64 da mídia." }, 400);
+
+      const payload = { number, mediatype, media };
+      if (body.caption || body.legenda) payload.caption = String(body.caption || body.legenda);
+      if (body.fileName || body.nomeArquivo) payload.fileName = String(body.fileName || body.nomeArquivo);
+      if (body.mimetype) payload.mimetype = String(body.mimetype);
+      if (body.delay != null) payload.delay = Number(body.delay) || 0;
+
+      const res = await evoRequest(env, "/message/sendMedia/{instance}", {
+        method: "POST",
+        body,
+        payload,
+      });
+
+      return json(
+        {
+          ok: res.ok,
+          status: res.status,
+          instance: res.instance,
+          number,
+          data: res.data,
+        },
+        res.ok ? 200 : res.status
       );
     }
 
